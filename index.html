@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Closet AI — Цифровой гардероб с искусственным интеллектом</title>
+    <!-- Google Fonts & простые стили -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f9f5f0;  /* мягкий пастельный фон */
+            color: #2d3e3f;
+            padding: 2rem 1.5rem;
+        }
+
+        /* пастельная палитра */
+        :root {
+            --pastel-cream: #fff9f0;
+            --pastel-lavender: #e6e0fa;
+            --pastel-mint: #d9f0ec;
+            --pastel-peach: #ffe1cc;
+            --pastel-rose: #ffe0f0;
+            --accent-soft: #7c9e9f;
+            --shadow-sm: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,0,0,0.05);
+            --card-radius: 28px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #6b8c8d, #b7c9c2);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .logo p {
+            font-size: 0.85rem;
+            color: #7b8e8a;
+            margin-top: 0.2rem;
+        }
+        .badge {
+            background: var(--pastel-mint);
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #3c5e5b;
+            backdrop-filter: blur(2px);
+        }
+
+        /* панель управления */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .card {
+            background: rgba(255, 255, 245, 0.85);
+            backdrop-filter: blur(2px);
+            border-radius: var(--card-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(255,255,240,0.9);
+            transition: all 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            background: #ffffffcc;
+        }
+        .card-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #4e6e6b;
+        }
+        .ai-suggestion {
+            background: var(--pastel-lavender);
+            padding: 1rem;
+            border-radius: 24px;
+            margin-top: 0.8rem;
+            font-size: 0.9rem;
+        }
+        button, .button-like {
+            background: #dce9e5;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #2f5552;
+            margin-top: 0.8rem;
+        }
+        button.primary {
+            background: #b2cfcd;
+            color: #1f4643;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        button.primary:hover {
+            background: #9cbfbc;
+            transform: scale(0.97);
+        }
+        input, textarea, select {
+            background: #fffef7;
+            border: 1px solid #e2dcd0;
+            border-radius: 30px;
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+            width: 100%;
+            margin-top: 0.5rem;
+            outline: none;
+        }
+        textarea {
+            border-radius: 24px;
+            resize: vertical;
+        }
+
+        /* сетка вещей */
+        .wardrobe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        .item-card {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+            transition: 0.2s;
+            border: 1px solid #f1ede4;
+        }
+        .item-img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            background: #f4f0e8;
+        }
+        .item-info {
+            padding: 0.8rem 1rem 1rem;
+        }
+        .item-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .item-category {
+            font-size: 0.7rem;
+            color: #8faa9b;
+            margin: 4px 0;
+        }
+        .last-worn {
+            font-size: 0.7rem;
+            color: #b47c5e;
+            margin-top: 6px;
+        }
+        .delete-item {
+            background: none;
+            border: none;
+            font-size: 0.8rem;
+            color: #cbaca0;
+            cursor: pointer;
+            float: right;
+            margin-top: -1.2rem;
+        }
+        .empty-message {
+            text-align: center;
+            padding: 2rem;
+            background: #fefaf5;
+            border-radius: 48px;
+            color: #a6bab2;
+        }
+
+        /* модалка добавления */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(90, 80, 70, 0.5);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #fffcf5;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 48px;
+            padding: 2rem;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.1);
+        }
+        .close-modal {
+            float: right;
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+        hr {
+            margin: 1rem 0;
+            border-color: #f0e7dc;
+        }
+        @media (max-width: 680px) {
+            body { padding: 1rem; }
+        }
+        .flex-btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .outfit-result {
+            background: #eef3f0;
+            border-radius: 28px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .outfit-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .outfit-badge {
+            background: white;
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <h1>🧥 Closet AI</h1>
+            <p>цифровой гардероб с искусственным интеллектом</p>
+        </div>
+        <div class="badge">
+            <i class="fas fa-robot"></i> нейросеть помогает всегда
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-magic"></i> AI-подбор образа</div>
+            <input type="text" id="outfitPrompt" placeholder="Например: 'вечерняя прогулка в парке' или 'деловая встреча'" value="повседневный уютный лук">
+            <button id="generateOutfitBtn" class="primary"><i class="fas fa-sparkles"></i> Подобрать образ</button>
+            <div id="outfitResult" class="ai-suggestion" style="margin-top: 1rem;">
+                👗 Нажмите «Подобрать», чтобы нейросеть выбрала вещи из вашего гардероба.
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-clock"></i> Напоминания о забытом</div>
+            <div id="unusedItemsList">⏳ Загрузка...</div>
+            <button id="refreshUnusedBtn"><i class="fas fa-sync-alt"></i> Обновить</button>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-shopping-bag"></i> Совет покупать / не покупать</div>
+            <div id="shoppingAdvice">✨ Нажмите «Анализ гардероба» для рекомендации</div>
+            <button id="analyzeShoppingBtn"><i class="fas fa-chart-line"></i> Анализ гардероба</button>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;">
+        <h2><i class="fas fa-tshirt"></i> Мой гардероб</h2>
+        <button id="openAddModalBtn" class="primary"><i class="fas fa-plus-circle"></i> Добавить вещь</button>
+    </div>
+
+    <div id="wardrobeContainer" class="wardrobe-grid">
+        <!-- динамические карточки вещей -->
+        <div class="empty-message">✨ Ваш гардероб пуст. Добавьте первые вещи с фото и описанием!</div>
+    </div>
+</div>
+
+<!-- Модалка добавления вещи -->
+<div id="addItemModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" id="closeModalBtn">&times;</span>
+        <h3><i class="fas fa-plus-circle"></i> Новая вещь</h3>
+        <label>Название / тип</label>
+        <input type="text" id="itemName" placeholder="Например: Бежевое пальто, джинсы, кроссовки...">
+        <label>Категория</label>
+        <select id="itemCategory">
+            <option value="верхняя одежда">Верхняя одежда</option>
+            <option value="верх">Верх (футболки, свитера)</option>
+            <option value="низ">Низ (брюки, юбки)</option>
+            <option value="обувь">Обувь</option>
+            <option value="аксессуары">Аксессуары</option>
+            <option value="платье">Платье/комбинезон</option>
+        </select>
+        <label>Описание (цвет, стиль)</label>
+        <textarea id="itemDesc" rows="2" placeholder="Мягкий хлопок, оверсайз, пастельный розовый..."></textarea>
+        <label>Фото (URL или ссылка)</label>
+        <input type="text" id="itemImageUrl" placeholder="https://... или вставьте ссылку на изображение">
+        <div style="font-size: 0.7rem; margin: 5px 0; color:#8f9e96;">* можно использовать любой URL картинки, пример placeholder</div>
+        <label>Дата последнего использования (дд.мм.гггг)</label>
+        <input type="date" id="itemLastWorn">
+        <div class="flex-btns" style="margin-top: 1.2rem;">
+            <button id="saveItemBtn" class="primary">Сохранить вещь</button>
+            <button id="cancelModalBtn">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- МОДЕЛЬ ДАННЫХ ----------
+    let wardrobe = []; // каждый элемент: { id, name, category, description, imageUrl, lastWornDate, addedDate }
+
+    // Загрузка из localStorage
+    function loadData() {
+        const stored = localStorage.getItem('closet_ai_data');
+        if(stored) {
+            wardrobe = JSON.parse(stored);
+            // конвертируем даты обратно в строковый формат
+        } else {
+            // демо-примеры для красивого старта
+            wardrobe = [
+                { id: Date.now()+1, name: "Бежевое пальто", category: "верхняя одежда", description: "пастельное, классический крой", imageUrl: "https://placehold.co/400x500/FFE6D9/9c7e6b?text=Пальто", lastWornDate: "2026-02-10", addedDate: new Date().toISOString() },
+                { id: Date.now()+2, name: "Светлые джинсы", category: "низ", description: "бойфренд, потертости", imageUrl: "https://placehold.co/400x500/E8E0D5/8d7a6b?text=Джинсы", lastWornDate: "2026-03-20", addedDate: new Date().toISOString() },
+                { id: Date.now()+3, name: "Розовый свитер", category: "верх", description: "мягкий, оверсайз", imageUrl: "https://placehold.co/400x500/F9E0E8/b5877a?text=Свитер", lastWornDate: "2026-03-01", addedDate: new Date().toISOString() },
+                { id: Date.now()+4, name: "Белые кеды", category: "обувь", description: "минимализм, кожа", imageUrl: "https://placehold.co/400x500/FAF3E0/a28b70?text=Кеды", lastWornDate: "2026-03-25", addedDate: new Date().toISOString() }
+            ];
+        }
+        renderWardrobe();
+        updateUnusedReminder();
+    }
+
+    function saveToLocal() {
+        localStorage.setItem('closet_ai_data', JSON.stringify(wardrobe));
+    }
+
+    // Добавление вещи
+    function addItem(name, category, description, imageUrl, lastWornDate) {
+        if(!name.trim()) name = "Без названия";
+        const newItem = {
+            id: Date.now(),
+            name: name.trim(),
+            category: category,
+            description: description.trim() || "—",
+            imageUrl: imageUrl.trim() || "https://placehold.co/400x500/F2EBE1/b3a086?text=Вещь",
+            lastWornDate: lastWornDate || new Date().toISOString().slice(0,10),
+            addedDate: new Date().toISOString()
+        };
+        wardrobe.push(newItem);
+        saveToLocal();
+        renderWardrobe();
+        updateUnusedReminder();
+    }
+
+    function deleteItem(id) {
+        wardrobe = wardrobe.filter(item => item.id !== id);
+        saveToLocal();
+        renderWardrobe();
+        updateUnusedReminder();
+        document.getElementById('shoppingAdvice').innerHTML = '✨ Обновите анализ для новой рекомендации';
+        document.getElementById('outfitResult').innerHTML = '👗 Образ обновится после изменения гардероба. Нажмите "Подобрать" снова.';
+    }
+
+    function updateLastWornDate(id, newDate) {
+        const item = wardrobe.find(i => i.id === id);
+        if(item) {
+            item.lastWornDate = newDate;
+            saveToLocal();
+            renderWardrobe();
+            updateUnusedReminder();
+        }
+    }
+
+    // Функция для получения забытых вещей (не носились более 30 дней)
+    function getUnusedItems() {
+        const today = new Date();
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(today.getDate() - 30);
+        return wardrobe.filter(item => {
+            if(!item.lastWornDate) return true;
+            const lastDate = new Date(item.lastWornDate);
+            return lastDate < thirtyDaysAgo;
+        });
+    }
+
+    function updateUnusedReminder() {
+        const unused = getUnusedItems();
+        const container = document.getElementById('unusedItemsList');
+        if(unused.length === 0) {
+            container.innerHTML = '🎉 Отлично! Вы носите все вещи регулярно.';
+        } else {
+            container.innerHTML = `<strong>⚠️ ${unused.length} вещей не надевались больше месяца:</strong><br/>` + 
+                unused.map(i => `• ${i.name} (${i.category}) — последний раз ${formatDate(i.lastWornDate)}`).join('<br/>');
+        }
+    }
+
+    function formatDate(dateStr) {
+        if(!dateStr) return 'неизвестно';
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('ru-RU');
+    }
+
+    // AI Логика подбора образов (имитация нейросети, но интеллектуальная)
+    function generateOutfitByPrompt(promptText) {
+        if(wardrobe.length === 0) return "Ваш гардероб пуст. Добавьте вещи, чтобы ИИ мог создавать образы.";
+        const lowerPrompt = promptText.toLowerCase();
+        // категории и ключевые слова
+        let suitableItems = [];
+        // правила рекомендации: на основе погоды/события
+        if(lowerPrompt.includes('вечер') || lowerPrompt.includes('прогулка') || lowerPrompt.includes('парк')) {
+            suitableItems = wardrobe.filter(i => i.category === 'верхняя одежда' || i.category === 'низ' || i.category === 'обувь');
+        } else if(lowerPrompt.includes('деловая') || lowerPrompt.includes('офис') || lowerPrompt.includes('встреча')) {
+            suitableItems = wardrobe.filter(i => i.name.toLowerCase().includes('брюки') || i.name.toLowerCase().includes('пиджак') || i.category === 'низ' || (i.category === 'верх' && i.description.toLowerCase().includes('классика')));
+            if(suitableItems.length < 2) suitableItems = wardrobe.filter(i => i.category !== 'аксессуары');
+        } else if(lowerPrompt.includes('спорт') || lowerPrompt.includes('фитнес') || lowerPrompt.includes('бег')) {
+            suitableItems = wardrobe.filter(i => i.category === 'обувь' && (i.name.toLowerCase().includes('кед') || i.name.toLowerCase().includes('кросс')) || i.name.toLowerCase().includes('спорт'));
+            if(suitableItems.length === 0) suitableItems = wardrobe.filter(i => i.category === 'обувь');
+        } else if(lowerPrompt.includes('уют') || lowerPrompt.includes('дом') || lowerPrompt.includes('повседневный')) {
+            suitableItems = wardrobe.filter(i => i.category === 'верх' || i.category === 'низ');
+        } else {
+            suitableItems = [...wardrobe];
+        }
+        
+        if(suitableItems.length === 0) suitableItems = [...wardrobe];
+        // уникальный выбор 2-4 вещей
+        const shuffled = [...suitableItems];
+        for(let i=shuffled.length - 1; i>0; i--){
+            const j = Math.floor(Math.random()*(i+1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        const selected = shuffled.slice(0, Math.min(4, shuffled.length));
+        if(selected.length === 0) return "Не удалось подобрать вещи по запросу, попробуйте другой запрос.";
+        
+        const adviceText = `✨ Образ на запрос «${promptText}»: `;
+        const itemsList = selected.map(i => `${i.name} (${i.category})`).join(', ');
+        const styleTip = ` Совет: ${selected[0]?.description || 'сочетайте по цветовой гамме'}.`;
+        return adviceText + itemsList + styleTip;
+    }
+
+    // Совет: покупать или не покупать новую вещь (анализ дублей и баланса)
+    function getShoppingAdvice() {
+        if(wardrobe.length === 0) return "Добавьте хотя бы 3 вещи, чтобы ИИ мог проанализировать необходимость покупок.";
+        const categoryCount = {};
+        wardrobe.forEach(i => { categoryCount[i.category] = (categoryCount[i.category] || 0) + 1; });
+        let advice = "";
+        const total = wardrobe.length;
+        if(total > 25) advice = "🛑 Ваш гардероб довольно большой! Подумайте, действительно ли вам нужна новая вещь. Попробуйте переиспользовать забытые предметы.";
+        else if(total > 15) advice = "🤔 У вас достаточно вещей. Рекомендуем не спешить с покупками, лучше скомбинировать новые образы из уже имеющихся.";
+        else if(total < 6) advice = "✅ Ваш гардероб компактный. Если вы нашли качественную базовую вещь — можно купить, но убедитесь, что она сочетается с остальным.";
+        else advice = "💡 В целом баланс хороший. Перед покупкой проверьте, нет ли похожей вещи в забытых.";
+        
+        // дубли по названию (приблизительно)
+        const names = wardrobe.map(i => i.name.toLowerCase());
+        const duplicates = names.filter((n,idx) => names.indexOf(n) !== idx);
+        if(duplicates.length > 0) advice += ` У вас есть повторяющиеся типы: ${[...new Set(duplicates)].slice(0,2).join(', ')}. Возможно, покупка нового аналога не нужна.`;
+        else advice += " Уникальный набор — но всегда оценивайте необходимость.";
+        return advice;
+    }
+
+    // Рендер гардероба с возможностью отметить как "надето сегодня"
+    function renderWardrobe() {
+        const container = document.getElementById('wardrobeContainer');
+        if(!wardrobe.length) {
+            container.innerHTML = `<div class="empty-message">🧺 Гардероб пуст. Нажмите «Добавить вещь» и загрузите свои вещи с фото!</div>`;
+            return;
+        }
+        container.innerHTML = '';
+        wardrobe.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            const imgSrc = item.imageUrl || 'https://placehold.co/400x500/F2EBE1/b3a086?text=вещь';
+            const lastDateFormatted = item.lastWornDate ? formatDate(item.lastWornDate) : 'не указано';
+            card.innerHTML = `
+                <img class="item-img" src="${imgSrc}" alt="${item.name}" onerror="this.src='https://placehold.co/400x500/F2EBE1/b3a086?text=ошибка'">
+                <div class="item-info">
+                    <div class="item-name">${escapeHtml(item.name)}</div>
+                    <div class="item-category"><i class="fas fa-tag"></i> ${item.category}</div>
+                    <div class="item-category" style="font-size:0.7rem;">📝 ${escapeHtml(item.description.substring(0, 40))}</div>
+                    <div class="last-worn"><i class="far fa-calendar-alt"></i> Последний раз: ${lastDateFormatted}</div>
+                    <div class="flex-btns" style="margin-top: 8px; justify-content: space-between;">
+                        <button class="wearNowBtn" data-id="${item.id}" style="background:#e9f0ec;">👗 Надела сегодня</button>
+                        <button class="delete-item-btn" data-id="${item.id}" style="background:#fae6df;">🗑️ Удалить</button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+        // вешаем события динамически
+        document.querySelectorAll('.wearNowBtn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                const todayStr = new Date().toISOString().slice(0,10);
+                updateLastWornDate(id, todayStr);
+            });
+        });
+        document.querySelectorAll('.delete-item-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                if(confirm('Удалить вещь из гардероба?')) deleteItem(id);
+            });
+        });
+    }
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // модалка
+    const modal = document.getElementById('addItemModal');
+    function openModal() { modal.style.display = 'flex'; }
+    function closeModal() { modal.style.display = 'none'; }
+    
+    document.getElementById('openAddModalBtn').addEventListener('click', openModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    window.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+
+    document.getElementById('saveItemBtn').addEventListener('click', () => {
+        const name = document.getElementById('itemName').value;
+        const category = document.getElementById('itemCategory').value;
+        const desc = document.getElementById('itemDesc').value;
+        const imgUrl = document.getElementById('itemImageUrl').value;
+        const lastWorn = document.getElementById('itemLastWorn').value;
+        if(!name.trim() && !desc.trim()) {
+            alert('Пожалуйста, укажите название вещи');
+            return;
+        }
+        addItem(name || "Новая вещь", category, desc, imgUrl, lastWorn);
+        closeModal();
+        document.getElementById('itemName').value = '';
+        document.getElementById('itemDesc').value = '';
+        document.getElementById('itemImageUrl').value = '';
+        document.getElementById('itemLastWorn').value = '';
+    });
+
+    // AI Кнопки
+    document.getElementById('generateOutfitBtn').addEventListener('click', () => {
+        const prompt = document.getElementById('outfitPrompt').value;
+        const resultText = generateOutfitByPrompt(prompt);
+        const resultDiv = document.getElementById('outfitResult');
+        resultDiv.innerHTML = `<i class="fas fa-robot"></i> ${resultText}`;
+    });
+    document.getElementById('analyzeShoppingBtn').addEventListener('click', () => {
+        const advice = getShoppingAdvice();
+        document.getElementById('shoppingAdvice').innerHTML = `<i class="fas fa-comment-dots"></i> ${advice}`;
+    });
+    document.getElementById('refreshUnusedBtn').addEventListener('click', () => {
+        updateUnusedReminder();
+    });
+
+    // инициализация
+    loadData();
+    // начальный совет
+    setTimeout(() => {
+        document.getElementById('shoppingAdvice').innerHTML = '💎 Нажмите «Анализ гардероба», чтобы получить персональную рекомендацию о покупках.';
+    }, 100);
+</script>
+</body>
+</html>
